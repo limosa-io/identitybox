@@ -208,7 +208,7 @@ test('official MCP client initializes, discovers and calls tools over authentica
   }
 });
 
-test('MCP initialization advertises the existing public brand icon from APP_ORIGIN', async () => {
+test('MCP server, tools and resources advertise Limosa PNG icons from APP_ORIGIN', async () => {
   const previousOrigin = process.env.APP_ORIGIN;
   process.env.APP_ORIGIN = 'https://identitybox.example';
   const server = createMcpServer({} as McpApi, {} as any);
@@ -217,19 +217,34 @@ test('MCP initialization advertises the existing public brand icon from APP_ORIG
   try {
     await server.connect(serverTransport);
     await client.connect(clientTransport);
+    const icons = [
+      {
+        src: 'https://identitybox.example/brand/icon-192.png',
+        mimeType: 'image/png',
+        sizes: ['192x192'],
+      },
+      {
+        src: 'https://identitybox.example/brand/favicon-32.png',
+        mimeType: 'image/png',
+        sizes: ['32x32'],
+      },
+      {
+        src: 'https://identitybox.example/brand/icon-512.png',
+        mimeType: 'image/png',
+        sizes: ['512x512'],
+      },
+    ];
     assert.deepEqual(client.getServerVersion(), {
       name: 'identitybox',
-      title: 'Identitybox',
+      title: 'Limosa Identitybox',
       version: '1.0.0',
       websiteUrl: 'https://identitybox.example',
-      icons: [
-        {
-          src: 'https://identitybox.example/brand/identitybox.svg',
-          mimeType: 'image/svg+xml',
-          sizes: ['any'],
-        },
-      ],
+      icons,
     });
+    const { tools } = await client.listTools();
+    const { resources } = await client.listResources();
+    assert.ok(tools.length && resources.length);
+    for (const item of [...tools, ...resources]) assert.deepEqual(item.icons, icons);
   } finally {
     await client.close();
     await server.close();

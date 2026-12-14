@@ -12,16 +12,19 @@ The dedicated workspace URL is `${APP_ORIGIN}/mcp/{tenantId}`. Users can inspect
 
 ## Server branding
 
-The MCP initialization response advertises `serverInfo.title` (`Identitybox`),
-`websiteUrl` and `icons`, using the existing public `/brand/identitybox.svg` logo.
-Absolute URLs come from the validated `APP_ORIGIN`, never request headers. The
-SVG is served by the web frontend without authentication; deployment must expose
-that path on the same public origin as MCP. Development uses the usual localhost
-web origin. Legacy session-token deployments without `APP_ORIGIN` omit URL metadata.
+The initialization response advertises `serverInfo.title` (Limosa Identitybox),
+`websiteUrl` and `icons`. The server, tools and governance UI resource all offer
+the Limosa bird in PNG, a format required by the
+[MCP icon specification](https://modelcontextprotocol.io/specification/2025-11-25/basic#icons)
+for clients that render icons. The first image is 192×192 for clients that take
+the first entry. Clients can also select 32×32 or 512×512.
 
-The [MCP icon specification](https://modelcontextprotocol.io/specification/2025-11-25/basic#icons)
-defines `src`, `mimeType`, `sizes` and optional theme variants. Our scalable icon
-uses `sizes: ["any"]` and works on both themes. Display depends on client support.
+Serve `/brand/icon-192.png`, `/brand/favicon-32.png` and `/brand/icon-512.png`
+without authentication on the same public HTTPS origin as MCP. Absolute URLs come
+from validated `APP_ORIGIN`, never request headers. Development uses the usual
+localhost web origin. Legacy session-token deployments without `APP_ORIGIN`
+omit URL and icon metadata.
+
 A website favicon alone is not MCP server discovery metadata. OAuth client
 registration `logo_uri` identifies the connecting client, rather than Identitybox.
 RFC 9728 protected-resource metadata does not define a resource logo field.

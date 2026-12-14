@@ -30,21 +30,22 @@ export function createMcpServer(api: McpApi, request: AuthRequest) {
   // Keep the session-token endpoint usable without OAuth configuration.
   const origin =
     process.env.APP_ORIGIN || process.env.NODE_ENV === 'development' ? oauthOrigin() : undefined;
+  const branding = origin
+    ? {
+        icons: [
+          { src: `${origin}/brand/icon-192.png`, mimeType: 'image/png', sizes: ['192x192'] },
+          { src: `${origin}/brand/favicon-32.png`, mimeType: 'image/png', sizes: ['32x32'] },
+          { src: `${origin}/brand/icon-512.png`, mimeType: 'image/png', sizes: ['512x512'] },
+        ],
+      }
+    : {};
   const server = new Server(
     {
       name: 'identitybox',
-      title: 'Identitybox',
+      title: 'Limosa Identitybox',
       version: '1.0.0',
-      ...(origin && {
-        websiteUrl: origin,
-        icons: [
-          {
-            src: `${origin}/brand/identitybox.svg`,
-            mimeType: 'image/svg+xml',
-            sizes: ['any'],
-          },
-        ],
-      }),
+      websiteUrl: origin,
+      ...branding,
     },
     {
       capabilities: { tools: {}, resources: {} },
@@ -89,7 +90,9 @@ export function createMcpServer(api: McpApi, request: AuthRequest) {
     },
     ...appTools,
   ];
-  server.setRequestHandler(ListResourcesRequestSchema, async () => ({ resources: [appResource] }));
+  server.setRequestHandler(ListResourcesRequestSchema, async () => ({
+    resources: [{ ...appResource, ...branding }],
+  }));
   server.setRequestHandler(ReadResourceRequestSchema, async ({ params }) => {
     if (params.uri !== appResource.uri)
       throw new McpError(ErrorCode.InvalidParams, 'Unknown resource');
@@ -99,6 +102,7 @@ export function createMcpServer(api: McpApi, request: AuthRequest) {
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
     tools: tools.map((tool) => ({
       name: tool.name,
+      ...branding,
       description: tool.description,
       inputSchema: z.toJSONSchema(tool.schema, { io: 'input' }) as any,
       _meta: { ui: 'ui' in tool ? tool.ui : { visibility: ['model'] } },

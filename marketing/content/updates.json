@@ -1,5 +1,12 @@
 [
   {
+    "id": "mcp-icons",
+    "date": "2026-12-14",
+    "version": "2026.12.14.1",
+    "title": "Spot Limosa Identitybox in your MCP client",
+    "summary": "The Limosa bird helps you recognize Identitybox in connection and tool lists. Clients can choose from three PNG sizes. Some clients use their own app icons, so the logo you see depends on your client."
+  },
+  {
     "id": "external-connector-boundary",
     "date": "2026-12-09",
     "version": "2026.12.09.5",
